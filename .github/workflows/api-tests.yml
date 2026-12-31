@@ -1,0 +1,64 @@
+name: API Tests CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      env:
+        description: "Target environment config"
+        required: true
+        default: "dev"
+        type: choice
+        options:
+          - dev
+          - staging
+      marker:
+        description: "Pytest marker expression (leave empty for all)"
+        required: false
+        default: ""
+        type: string
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare reports directory
+        run: mkdir -p "${{ github.workspace }}/reports"
+
+      - name: Build Docker test runner (Python ${{ matrix.python-version }})
+        run: |
+          docker build \
+            --build-arg PYTHON_VERSION=${{ matrix.python-version }} \
+            -t pytest-orderflow-runner:py${{ matrix.python-version }} .
+
+      - name: Run pytest suite in Docker
+        run: |
+          ENV_NAME="${{ github.event.inputs.env || 'dev' }}"
+          MARKER_ARG=""
+          if [ -n "${{ github.event.inputs.marker }}" ]; then
+            MARKER_ARG="-m ${{ github.event.inputs.marker }}"
+          fi
+          docker run --rm \
+            -v "${{ github.workspace }}/reports:/app/reports" \
+            pytest-orderflow-runner:py${{ matrix.python-version }} \
+            pytest -n auto --env="${ENV_NAME}" ${MARKER_ARG} \
+              --html=reports/report-py${{ matrix.python-version }}.html \
+              --self-contained-html
+
+      - name: Upload HTML Test Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-html-report-py${{ matrix.python-version }}
+          path: reports/report-py${{ matrix.python-version }}.html

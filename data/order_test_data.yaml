@@ -1,0 +1,49 @@
+promo_order_cases:
+  - case_id: standard_no_promo
+    quantity: 2
+    promo_code: null
+    expected_discount_pct: 0
+    customer_email: alice.tan@example.com
+    payment_token: tok_visa_valid
+  - case_id: promo_save10
+    quantity: 3
+    promo_code: SAVE10
+    expected_discount_pct: 10
+    customer_email: ben.lim@example.com
+    payment_token: tok_mastercard_valid
+  - case_id: promo_save20
+    quantity: 4
+    promo_code: SAVE20
+    expected_discount_pct: 20
+    customer_email: clara.wong@example.com
+    payment_token: tok_amex_valid
+
+invalid_order_inputs:
+  - case_id: unknown_sku
+    use_valid_sku: false
+    sku: SKU-DOES-NOT-EXIST
+    quantity: 1
+    promo_code: null
+    expected_status: 404
+    expected_reason: "Non-existent SKU should be rejected with 404 Not Found"
+  - case_id: invalid_promo_code
+    use_valid_sku: true
+    sku: null
+    quantity: 1
+    promo_code: PROMO28
+    expected_status: 422
+    expected_reason: "Promo code 'PROMO28' is invalid and must be rejected with 422 Unprocessable Entity"
+  - case_id: zero_quantity
+    use_valid_sku: true
+    sku: null
+    quantity: 0
+    promo_code: null
+    expected_status: 422
+    expected_reason: "Quantity 0 violates gt=0 business rule and must return 422"
+  - case_id: negative_quantity
+    use_valid_sku: true
+    sku: null
+    quantity: -3
+    promo_code: null
+    expected_status: 422
+    expected_reason: "Negative quantity (-3) must be rejected with 422"

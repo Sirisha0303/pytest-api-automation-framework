@@ -1,0 +1,12 @@
+env_name: staging
+base_url: http://127.0.0.1:8000
+timeout_seconds: 15
+poll_timeout_seconds: 15
+poll_interval_seconds: 0.25
+auth:
+  client_id: orderflow-qa-client
+  client_secret: orderflow-dev-secret
+retries:
+  total: 4
+  backoff_factor: 0.5
+  status_forcelist: [429, 500, 502, 503, 504]
