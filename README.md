@@ -1,4 +1,4 @@
-# OrderFlow — REST API E2E Test Automation Framework (`pytest`, Pydantic & GitHub Actions)
+# OrderFlow : REST API E2E Test Automation Framework (`pytest`, Pydantic & GitHub Actions)
 
 ![API Tests CI](https://github.com/Sirisha0303/pytest-api-automation-framework/actions/workflows/api-tests.yml/badge.svg)
 
